@@ -2,7 +2,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
 from llm import get_llm
-
+from schemas import FlashcardSet, QuizSet
 llm = get_llm()
 parser = StrOutputParser()
 
@@ -24,3 +24,24 @@ study_chain = (
     | llm
     | parser
 )
+
+
+flashcard_prompt = ChatPromptTemplate.from_messages([
+    ("system", "You make flashcards for students. Make exactly 5 flashcards."),
+    ("human", "Make flashcards for topic: {topic}"),
+])
+
+quiz_prompt = ChatPromptTemplate.from_messages([
+    ("system", "You make quizzes for students. Make exactly 3 questions. Each question must have exactly 4 options. correct_index is 0, 1, 2, or 3."),
+    ("human", "Make a quiz for topic: {topic}"),
+])
+
+def make_flashcards(topic: str) -> FlashcardSet:
+    structured_llm = llm.with_structured_output(FlashcardSet)
+    chain = flashcard_prompt | structured_llm
+    return chain.invoke({"topic": topic})
+
+def make_quiz(topic: str) -> QuizSet:
+    structured_llm = llm.with_structured_output(QuizSet)
+    chain = quiz_prompt | structured_llm
+    return chain.invoke({"topic": topic})
