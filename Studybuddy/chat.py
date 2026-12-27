@@ -13,7 +13,8 @@ At the end of every explanation, ask one check-your-understanding question.
 Do not give long answers. Keep replies short."""
 
 MAX_MESSAGES = 4
-
+def new_history():
+    return [SystemMessage(content=SYSTEM_PROMPT)]
 def trim_history(history):
     system = [m for m in history if isinstance(m, SystemMessage)]
     others = [m for m in history if not isinstance(m, SystemMessage)]
