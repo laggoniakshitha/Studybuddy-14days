@@ -1,8 +1,8 @@
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
-from llm import get_llm
-from schemas import FlashcardSet, QuizSet
+from .llm import get_llm
+from .schemas import FlashcardSet, QuizSet
 llm = get_llm()
 parser = StrOutputParser()
 
