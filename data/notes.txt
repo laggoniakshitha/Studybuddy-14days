@@ -1,0 +1,9 @@
+Machine Learning Notes
+
+Machine learning is a part of artificial intelligence. It helps computers learn patterns from data instead of following fixed rules.
+
+There are three main types of machine learning. Supervised learning uses labelled data, like emails marked as spam or not spam. Unsupervised learning finds groups in data without labels, like grouping customers by shopping habits. Reinforcement learning learns by trial and error, using rewards and penalties.
+
+A model is trained on training data and tested on new data. If a model memorises the training data too much, it is called overfitting. If it is too simple to learn the pattern, it is called underfitting.
+
+Common algorithms are linear regression for predicting numbers, logistic regression for classification, decision trees for decisions, and neural networks for images and language.
