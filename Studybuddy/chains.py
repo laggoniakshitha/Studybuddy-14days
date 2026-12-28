@@ -45,3 +45,30 @@ def make_quiz(topic: str) -> QuizSet:
     structured_llm = llm.with_structured_output(QuizSet)
     chain = quiz_prompt | structured_llm
     return chain.invoke({"topic": topic})
+
+summarise_prompt = ChatPromptTemplate.from_messages([
+    ("system", "You summarise study notes for students in simple English."),
+    ("human", "Summarise this in 5 bullet points:\n\n{text}"),
+])
+
+summarise_chain = summarise_prompt | llm | parser
+
+def summarise_stuff(docs):
+    """Stuff: put all documents into one prompt. Good for small text."""
+    text = "\n\n".join(doc.page_content for doc in docs)
+    return summarise_chain.invoke({"text": text})
+
+def summarise_map_reduce(docs, chunk_size=2000):
+    """Map-reduce: summarise each chunk, then summarise the summaries."""
+    text = "\n\n".join(doc.page_content for doc in docs)
+    chunks = [text[i:i + chunk_size] for i in range(0, len(text), chunk_size)]
+    print(f"Map step: {len(chunks)} chunks")
+
+    summaries = []
+    for i, chunk in enumerate(chunks, start=1):
+        print(f"Summarising chunk {i}/{len(chunks)}")
+        summaries.append(summarise_chain.invoke({"text": chunk}))
+
+    print("Reduce step: combining summaries")
+    return summarise_chain.invoke({"text": "\n\n".join(summaries)})
+
