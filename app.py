@@ -1,8 +1,9 @@
 import streamlit as st
 from langchain_core.messages import HumanMessage, AIMessage
 
-from Studybuddy.chains import study_chain, make_flashcards
+from Studybuddy.chains import study_chain, make_flashcards, summarise_map_reduce
 from Studybuddy.chat import chat, new_history
+from Studybuddy.loaders import load_pdf
 
 st.set_page_config(page_title="StudyBuddy", page_icon="📚")
 st.title("📚 StudyBuddy")
@@ -14,6 +15,8 @@ if "explanation" not in st.session_state:
     st.session_state.explanation = ""
 if "flashcards" not in st.session_state:
     st.session_state.flashcards = None
+    if "summary" not in st.session_state:
+        st.session_state.summary = ""
 
 with st.sidebar:
     st.header("Study Tools")
@@ -36,6 +39,13 @@ with st.sidebar:
         else:
             st.warning("Enter a topic first")
 
+    if st.button("Summarise my notes"):
+        with st.spinner("Reading your PDF..."):
+            docs = load_pdf()
+            st.session_state.summary = summarise_map_reduce(docs)
+
+st.title("StudyBuddy")
+
 if st.session_state.explanation:
     st.subheader("Explanation")
     st.write(st.session_state.explanation)
@@ -45,6 +55,9 @@ if st.session_state.flashcards:
     for i, card in enumerate(st.session_state.flashcards.cards, start=1):
         with st.expander(f"Card {i}: {card.front}"):
             st.write(card.back)
+if st.session_state.summary:
+    st.subheader("Notes Summary")
+    st.write(st.session_state.summary)
 
 st.subheader("Chat with StudyBuddy")
 
