@@ -14,3 +14,5 @@ def load_web(url):
     """Load a web page and return a list of Documents."""
     loader = WebBaseLoader(url)
     return loader.load()
+def load_all():
+    return load_pdf() + load_text()
