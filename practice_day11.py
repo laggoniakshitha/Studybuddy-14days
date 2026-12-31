@@ -66,6 +66,8 @@ Answer in 2-3 simple lines."""
 ask("What is artificial intelligence?")
 ask("What is deep learning?")
 ask("Where is AI used?")
+ask("What is machine learning?")
+ask("What is NLP?")
 
 # notes lo leni 2 questions
 ask("What is the capital of France?")
