@@ -1,0 +1,155 @@
+{
+  "name": "Day 12 - AI News to Study Notes",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2d6fb134-f641-4244-b054-e1ec0b596d8f",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://hn.algolia.com/api/v1/search?query=artificial%20intelligence&tags=story&hitsPerPage=5",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "da60c841-c7f1-4456-921a-6562ac9d7222",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bae7cff5-0a92-4737-aede-b5e82dea9275",
+              "name": "articles",
+              "value": "={{ $json.hits.map(h => h.title).join(' | ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "b2aae1ac-87f2-41c1-94e3-f7916a54cd4d",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Turn these AI news headlines into simple study notes for a student. For each headline, write one easy line explaining what it means.\n\nHeadlines: {{ $json.articles }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a helpful study assistant. Explain in simple English."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        672,
+        0
+      ],
+      "id": "f4cc3e03-f8ad-4c87-a41b-4370cea95810",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        608,
+        208
+      ],
+      "id": "8991ecae-d397-47df-a2eb-94a907304561",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "O2PbOmuP5ihGmiaa",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4eb8f740-a5f9-4f46-80ef-04aae4e92b9f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0e23a85361558ff3a036a56bf03fe19a8973cf4cb851820044624683620e9fe0"
+  },
+  "nodeGroups": [],
+  "id": "VgnhmQTebr5YNSB3",
+  "tags": []
+}
